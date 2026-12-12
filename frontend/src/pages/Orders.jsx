@@ -1,0 +1,5 @@
+import { useEffect,useState } from 'react';
+import api from '../services/api';
+export default function Orders(){const [orders,setOrders]=useState([]),[error,setError]=useState('');
+useEffect(()=>{api.get('/orders/my').then(r=>setOrders(r.data.orders)).catch(()=>setError('Could not load orders.'));},[]);
+return <main className="section page-section"><span className="eyebrow">YOUR ACCOUNT</span><h1>My orders</h1>{error&&<p className="error">{error}</p>}{orders.length===0&&!error&&<p className="empty">No orders yet. Your first order is waiting!</p>}<div className="orders-list">{orders.map(o=><article className="order-card" key={o.id}><div className="order-head"><b>Order #{o.id}</b><span className="status">{o.status}</span></div><small>{new Date(o.created_at).toLocaleString()}</small>{o.items?.map((i,n)=><p key={n}>{i.product_name} × {i.quantity} <span>₹{(i.unit_price*i.quantity).toLocaleString('en-IN')}</span></p>)}<div className="order-total">Total: ₹{Number(o.total).toLocaleString('en-IN')}</div><small>Delivery: {o.address}</small></article>)}</div></main>}
